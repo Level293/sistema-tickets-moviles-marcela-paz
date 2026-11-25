@@ -9,6 +9,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Error
@@ -29,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import com.sistema.sistematicket.R
 import com.sistema.sistematicket.data.UsuarioDAO
 import com.sistema.sistematicket.model.Usuario
+import com.sistema.sistematicket.model.TicketRole
+import com.sistema.sistematicket.viewmodel.ExternalPostUiState
 import com.sistema.sistematicket.utils.Validators
 import kotlinx.coroutines.launch
 
@@ -154,6 +157,7 @@ fun RegistroScreen(dao: UsuarioDAO, onVolver: () -> Unit) {
     var correo by rememberSaveable { mutableStateOf("") }
     var clave by rememberSaveable { mutableStateOf("") }
     var confirmar by rememberSaveable { mutableStateOf("") }
+    var rol by rememberSaveable { mutableStateOf(TicketRole.SOLICITANTE) }
 
     var errorNombre by remember { mutableStateOf<String?>(null) }
     var errorCorreo by remember { mutableStateOf<String?>(null) }
@@ -167,6 +171,16 @@ fun RegistroScreen(dao: UsuarioDAO, onVolver: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text("Crear cuenta", style = MaterialTheme.typography.headlineMedium)
+        Text("Perfil para la demostración")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(
+                TicketRole.SOLICITANTE to "Solicitante",
+                TicketRole.ADMIN_TI to "TI",
+                TicketRole.MANTENCION to "Mantención"
+            ).forEach { (valor, etiqueta) ->
+                FilterChip(selected = rol == valor, onClick = { rol = valor }, label = { Text(etiqueta) })
+            }
+        }
         Spacer(Modifier.height(8.dp))
 
         CampoTexto(
@@ -227,7 +241,7 @@ fun RegistroScreen(dao: UsuarioDAO, onVolver: () -> Unit) {
                         } else {
                             // Inserta el usuario en SQLite.
                             dao.insertar(
-                                Usuario(nombre = nombre.trim(), correo = correoLimpio, clave = clave)
+                                Usuario(nombre = nombre.trim(), correo = correoLimpio, clave = clave, rol = rol)
                             )
                             Toast.makeText(contexto, "Cuenta creada. Inicia sesión", Toast.LENGTH_SHORT).show()
                             onVolver()
@@ -247,13 +261,29 @@ fun RegistroScreen(dao: UsuarioDAO, onVolver: () -> Unit) {
 
 // Inicio
 @Composable
-fun HomeScreen(nombre: String, onDocumentos: () -> Unit, onPerfil: () -> Unit) {
+fun HomeScreen(
+    nombre: String,
+    postState: ExternalPostUiState,
+    onActualizarPost: () -> Unit,
+    onTickets: () -> Unit,
+    onDocumentos: () -> Unit,
+    onPerfil: () -> Unit
+) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("Hola, $nombre", style = MaterialTheme.typography.headlineSmall)
         Text("¿Qué quieres hacer hoy?")
+
+        TarjetaAcceso(
+            titulo = "Mis tickets",
+            detalle = "Crea un reporte y consulta su estado",
+            icono = Icons.Filled.Build,
+            onClick = onTickets
+        )
+
+        TarjetaApiExterna(postState, onActualizarPost)
 
         TarjetaAcceso(
             titulo = "Mis documentos",
@@ -308,6 +338,7 @@ fun PerfilScreen(usuario: Usuario?, onCerrarSesion: () -> Unit) {
         )
         Text(usuario?.nombre ?: "", style = MaterialTheme.typography.headlineSmall)
         Text(usuario?.correo ?: "")
+        Text("Perfil: ${etiquetaRol(usuario?.rol)}", style = MaterialTheme.typography.titleSmall)
         Spacer(Modifier.height(16.dp))
 
         Button(
@@ -317,4 +348,29 @@ fun PerfilScreen(usuario: Usuario?, onCerrarSesion: () -> Unit) {
             Text("Cerrar sesión")
         }
     }
+}
+
+@Composable
+private fun TarjetaApiExterna(state: ExternalPostUiState, onActualizar: () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Dato externo de demostración", style = MaterialTheme.typography.titleSmall)
+            when {
+                state.cargando -> Text("Consultando JSONPlaceholder…")
+                state.post != null -> {
+                    Text(state.post.title, style = MaterialTheme.typography.titleMedium)
+                    Text(state.post.body, style = MaterialTheme.typography.bodySmall)
+                }
+                else -> Text(if (state.error) "No hay conexión con la API externa" else "Aún no hay datos")
+            }
+            TextButton(onClick = onActualizar) { Text("Actualizar dato externo") }
+        }
+    }
+}
+
+private fun etiquetaRol(rol: String?): String = when (rol) {
+    TicketRole.ADMIN_TI -> "Encargado/a de TI"
+    TicketRole.MANTENCION -> "Mantenimiento"
+    TicketRole.SOLICITANTE -> "Solicitante"
+    else -> "Sin perfil"
 }

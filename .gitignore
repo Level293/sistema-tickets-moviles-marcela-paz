@@ -9,6 +9,12 @@
 /.idea/assetWizardSettings.xml
 .DS_Store
 /build
+/backend/build
+/backend/data
+/gradle-cache
+/emulator-data
+/keystore/*.jks
+/keystore/key.properties
 /captures
 .externalNativeBuild
 .cxx
