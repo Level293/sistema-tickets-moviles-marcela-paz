@@ -1,0 +1,25 @@
+MPAZ Ticket 2.0 | Verificación del APK release
+SHA-256 del APK: D7B7605428B800E5C732E90A1EF4BFA99AE8B40DFD2E5CB7B13A11380AA796C3
+
+package: name='com.sistema.sistematicket' versionCode='2' versionName='2.0' platformBuildVersionName='17' platformBuildVersionCode='37' compileSdkVersion='37' compileSdkVersionCodename='17'
+minSdkVersion:'33'
+targetSdkVersion:'37'
+
+Verifies
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): false
+Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+Verified using v3.2 scheme (APK Signature Scheme v3.2): false
+Verified using v4 scheme (APK Signature Scheme v4): false
+Verified for SourceStamp: false
+Number of signers: 1
+V2 Signer: certificate DN: CN=MPAZ Ticket, OU=Proyecto academico, O=MPAZ Ticket, C=CL
+V2 Signer: certificate SHA-256 digest: 14d84728d6f35df95f1adb356cdc55ac5277887562a0b25b7aee64cee4104d9c
+V2 Signer: certificate SHA-1 digest: f93c3bfaf77f76c15a5777dc4724915ba2b3ae1a
+V2 Signer: certificate MD5 digest: 436616d3b5c8abf301a476b5b093bbcf
+V2 Signer: key algorithm: RSA
+V2 Signer: key size (bits): 2048
+V2 Signer: public key SHA-256 digest: bc76243b08aca4955b4639a9808b7ddeb9b4c4487c317e9f7b0fb63042224cb0
+V2 Signer: public key SHA-1 digest: ca6a4c0d78dac0567047c0a2d4b5abbd8f935d68
+V2 Signer: public key MD5 digest: 61ab084027f8ce1f13a0a692cd58b538

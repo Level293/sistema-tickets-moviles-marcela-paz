@@ -50,8 +50,8 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             optimization {
-                enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // R8 con optimización parcial causaba IllegalAccessError al iniciar Room.
+                enable = false
             }
         }
     }
