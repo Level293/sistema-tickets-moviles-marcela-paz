@@ -20,11 +20,11 @@ android {
     defaultConfig {
         applicationId = "com.sistema.sistematicket"
         minSdk = 33
-        targetSdk = 37
+        targetSdk = 36
         versionCode = 2
         versionName = "2.0"
 
-        val apiUrl = providers.gradleProperty("mpazApiUrl").orElse("http://10.0.2.2:8080/").get()
+        val apiUrl = "http://10.0.2.2:8080/"
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
